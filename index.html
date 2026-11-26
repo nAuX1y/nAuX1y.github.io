@@ -85,6 +85,7 @@ input[type=range]{padding:0;accent-color:var(--gold)}
 }
 select{appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M1 1l4 4 4-4' stroke='%2398a397' stroke-width='1.4' fill='none'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 12px center;padding-right:32px}
 label.field{display:block;margin-bottom:12px}
+label.field[hidden]{display:none}
 label.field>span{display:block;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin-bottom:6px}
 .hidden{display:none!important}
 #app{position:relative;z-index:1;min-height:100vh}
@@ -461,6 +462,16 @@ label.field>span{display:block;font-size:11px;letter-spacing:.08em;text-transfor
 .day-card.matchday{border-color:rgba(120,201,158,.23)}
 .day-card.matchday .ds{color:var(--green)}
 .day-card.done{opacity:.6}
+.page-head.development-heading{align-items:center;gap:10px;margin-bottom:12px}
+.development-nav{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;padding:8px;margin-bottom:14px;border:1px solid var(--line);border-radius:10px;background:var(--panel)}
+.development-tabs{display:flex;gap:4px}
+.development-tabs .btn.selected{background:rgba(215,184,107,.11);border-color:rgba(215,184,107,.35);color:var(--gold-bright)}
+.development-shortcuts .btn,.development-tabs .btn{min-height:36px}
+.training-plan{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px}
+.training-plan h2{font-size:19px;margin:3px 0 2px}
+.training-plan h2 span{font-size:13px;font-weight:500;color:var(--gold)}
+.training-options{margin-top:14px;padding-top:14px;border-top:1px solid var(--line)}
+.training-secondary{margin-top:12px}
 .training-layout{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(280px,.8fr);gap:16px;align-items:start}
 .focus-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
 .focus-card{padding:12px;border:1px solid var(--line);border-radius:8px;background:rgba(255,255,255,.024);text-align:left;transition:all .14s}
@@ -655,9 +666,8 @@ label.field>span{display:block;font-size:11px;letter-spacing:.08em;text-transfor
 .prospect-meta{font-size:9.5px;color:var(--faint);margin-top:1px}
 .potential-range{font-family:var(--num);font-size:11px;color:var(--gold);text-align:right}
 .potential-range span{display:block;font-size:8.5px;color:var(--faint);font-family:var(--sans)}
-.street-card{padding:16px;border:1px dashed rgba(215,184,107,.26);background:linear-gradient(150deg,rgba(215,184,107,.055),rgba(18,27,21,.5));border-radius:9px}
-.rarity-note{font-size:9.5px;line-height:1.6;color:var(--muted);margin-top:7px}
-.rarity-note strong{color:var(--gold)}
+.development-player-actions{display:flex;align-items:center;flex-wrap:wrap;gap:6px}
+.scouting-note{margin-top:10px}
 .draw-history-item{border:1px solid var(--line);border-radius:8px;padding:8px 10px;margin-bottom:7px;background:rgba(255,255,255,.022)}
 .draw-history-item summary{cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:11px;font-weight:600;list-style:none;flex-wrap:wrap}
 .draw-history-item summary::-webkit-details-marker{display:none}
@@ -1013,6 +1023,11 @@ label.field>span{display:block;font-size:11px;letter-spacing:.08em;text-transfor
   .week-strip{gap:3px}
   .day-card{padding:6px 2px;min-height:54px}
   .day-card .ds{font-size:7.5px}
+  .development-nav{align-items:stretch}
+  .development-tabs,.development-shortcuts{flex:1 1 100%}
+  .development-tabs .btn,.development-shortcuts .btn{flex:1;min-height:40px}
+  .training-plan>.btn{min-height:40px}
+  .prospect-card .development-player-actions{flex-direction:column;align-items:stretch}
   .focus-grid{grid-template-columns:1fr 1fr}
   .market-filters{grid-template-columns:1fr 1fr}
   .player-row{grid-template-columns:minmax(0,1.4fr) 45px 66px 55px;gap:6px}
@@ -1764,6 +1779,194 @@ const CLUB_NAME_POOL = {
   4: [['红枫镇','红枫'],['石桥联','石桥'],['野马竞技','野马'],['潮汐城','潮汐'],['青藤体育','青藤'],['南山青年','南山'],['北岸工人','北岸'],['金沙滩','金沙'],['稻香城','稻香'],['老码头','码头'],['望江联','望江'],['柳林堡','柳林']],
   5: [['新桥联','新桥'],['东湖竞技','东湖'],['飞燕体育','飞燕'],['竹海城','竹海'],['河畔流浪者','河畔'],['北门工人','北门'],['晨星足球会','晨星'],['大野联','大野'],['灯塔城','灯塔'],['西林体育','西林'],['青砖街','青砖'],['南塘竞技','南塘']],
 };
+const WORLD_REGIONS = {
+  CN: {
+    name: '中国',
+    cities: {
+      北京: 'continental', 上海: 'humid', 广州: 'subtropical', 深圳: 'subtropical',
+      佛山: 'subtropical', 东莞: 'subtropical', 珠海: 'subtropical', 汕头: 'subtropical',
+      成都: 'humid', 重庆: 'humid', 杭州: 'humid', 武汉: 'humid', 南京: 'humid',
+      济南: 'continental', 青岛: 'coastal', 西安: 'continental', 沈阳: 'continental',
+      大连: 'coastal', 哈尔滨: 'continental', 昆明: 'mild', 厦门: 'subtropical',
+      福州: 'subtropical', 海口: 'subtropical', 长沙: 'humid', 天津: 'continental',
+    },
+  },
+  GB: {
+    name: '英国（英格兰）',
+    cities: { 伦敦: 'maritime', 曼彻斯特: 'maritime', 利物浦: 'maritime', 伯明翰: 'maritime', 利兹: 'maritime', 纽卡斯尔: 'maritime', 约克: 'maritime', 奥尔特灵厄姆: 'maritime', 罗奇代尔: 'maritime', 哈特尔浦: 'maritime', 索利哈尔: 'maritime', 切斯特菲尔德: 'maritime', 布罗姆利: 'maritime', 斯托克波特: 'maritime', 博尔顿: 'maritime', 考文垂: 'maritime', 谢菲尔德: 'maritime' },
+    clubs: {
+      1: [['曼彻斯特城', '曼城', '曼彻斯特'], ['利物浦', '利物浦', '利物浦'], ['阿森纳', '阿森纳', '伦敦'], ['曼彻斯特联', '曼联', '曼彻斯特']],
+      2: [['考文垂城', '考文垂', '考文垂'], ['谢菲尔德联', '谢菲联', '谢菲尔德']],
+      3: [['博尔顿流浪者', '博尔顿', '博尔顿'], ['斯托克波特郡', '斯托克港', '斯托克波特']],
+      4: [['切斯特菲尔德', '切斯特菲', '切斯特菲尔德'], ['布罗姆利', '布罗姆利', '布罗姆利']],
+      5: [['约克城', '约克城', '约克'], ['奥尔特灵厄姆', '奥尔特', '奥尔特灵厄姆'], ['罗奇代尔', '罗奇代尔', '罗奇代尔'], ['哈特尔浦联', '哈特尔浦', '哈特尔浦'], ['索利哈尔摩尔', '索利哈尔', '索利哈尔']],
+    },
+  },
+  ES: {
+    name: '西班牙',
+    cities: { 马德里: 'mediterranean', 巴塞罗那: 'mediterranean', 塞维利亚: 'subtropical', 瓦伦西亚: 'mediterranean', 毕尔巴鄂: 'maritime', 马拉加: 'mediterranean', 穆尔西亚: 'mediterranean', 阿利坎特: 'mediterranean', 萨拉戈萨: 'mediterranean', 特拉萨: 'mediterranean' },
+    clubs: {
+      1: [['皇家马德里', '皇马', '马德里'], ['巴塞罗那', '巴萨', '巴塞罗那'], ['马德里竞技', '马竞', '马德里'], ['毕尔巴鄂竞技', '毕尔巴鄂', '毕尔巴鄂']],
+      2: [['皇家萨拉戈萨', '萨拉戈萨', '萨拉戈萨'], ['马拉加', '马拉加', '马拉加']],
+      3: [['皇家穆尔西亚', '穆尔西亚', '穆尔西亚'], ['大力神', '大力神', '阿利坎特']],
+      5: [['特拉萨', '特拉萨', '特拉萨'], ['圣安德鲁', '圣安德鲁', '巴塞罗那'], ['欧罗巴', '欧罗巴', '巴塞罗那']],
+    },
+  },
+  JP: {
+    name: '日本',
+    cities: { 东京: 'humid', 大阪: 'humid', 横滨: 'humid', 名古屋: 'humid', 神户: 'humid', 札幌: 'continental', 福冈: 'subtropical', 那霸: 'subtropical', 奈良: 'humid', 长野: 'continental', 青森: 'continental', 枚方: 'humid' },
+    clubs: {
+      1: [['横滨水手', '横滨水手', '横滨'], ['神户胜利船', '神户', '神户'], ['大阪钢巴', '钢巴', '大阪'], ['名古屋鲸八', '鲸八', '名古屋']],
+      2: [['北海道札幌冈萨多', '札幌', '札幌']],
+      3: [['奈良俱乐部', '奈良', '奈良'], ['长野帕塞罗', '长野', '长野']],
+      5: [['青森线索', '青森', '青森'], ['枚方竞技', '枚方', '枚方'], ['横河武藏野', '武藏野', '东京']],
+    },
+  },
+  FR: {
+    name: '法国',
+    cities: { 巴黎: 'maritime', 马赛: 'mediterranean', 里昂: 'humid', 里尔: 'maritime', 波尔多: 'maritime', 第戎: 'continental', 鲁昂: 'maritime', 卡昂: 'maritime', 南锡: 'continental', 格勒诺布尔: 'continental' },
+    clubs: {
+      1: [['巴黎圣日耳曼', '巴黎', '巴黎'], ['马赛', '马赛', '马赛'], ['里尔', '里尔', '里尔']],
+      2: [['格勒诺布尔', '格勒诺', '格勒诺布尔']],
+      3: [['第戎', '第戎', '第戎'], ['鲁昂', '鲁昂', '鲁昂']],
+      5: [['巴黎竞技', '巴黎竞技', '巴黎'], ['卡昂前进', '卡昂前进', '卡昂'], ['南锡二队', '南锡二队', '南锡']],
+    },
+  },
+  DE: {
+    name: '德国',
+    cities: { 柏林: 'continental', 慕尼黑: 'continental', 汉堡: 'maritime', 多特蒙德: 'maritime', 科隆: 'maritime', 法兰克福: 'humid', 莱比锡: 'continental', 德累斯顿: 'continental', 埃森: 'maritime', 汉诺威: 'maritime', 达森多夫: 'maritime', 赖恩: 'continental' },
+    clubs: {
+      1: [['拜仁慕尼黑', '拜仁', '慕尼黑'], ['多特蒙德', '多特', '多特蒙德'], ['RB莱比锡', '莱比锡', '莱比锡']],
+      2: [['汉诺威96', '汉诺威', '汉诺威'], ['德累斯顿迪纳摩', '德累斯顿', '德累斯顿']],
+      3: [['红白埃森', '红白埃森', '埃森'], ['慕尼黑1860', '慕尼黑1860', '慕尼黑']],
+      5: [['柏林网球普鲁士', '网球普鲁士', '柏林'], ['达森多夫', '达森多夫', '达森多夫'], ['赖恩莱希', '赖恩', '赖恩']],
+    },
+  },
+  IT: {
+    name: '意大利',
+    cities: { 罗马: 'mediterranean', 米兰: 'humid', 都灵: 'humid', 那不勒斯: 'mediterranean', 佛罗伦萨: 'mediterranean', 热那亚: 'mediterranean', 巴勒莫: 'mediterranean', 巴里: 'mediterranean', 佩鲁贾: 'mediterranean', 布雷西亚: 'humid', 锡耶纳: 'mediterranean', 拉文纳: 'coastal' },
+    clubs: {
+      1: [['国际米兰', '国米', '米兰'], ['尤文图斯', '尤文', '都灵'], ['那不勒斯', '那不勒斯', '那不勒斯']],
+      2: [['巴勒莫', '巴勒莫', '巴勒莫'], ['巴里', '巴里', '巴里']],
+      3: [['佩鲁贾', '佩鲁贾', '佩鲁贾']],
+      5: [['罗马城', '罗马城', '罗马'], ['锡耶纳', '锡耶纳', '锡耶纳'], ['拉文纳', '拉文纳', '拉文纳']],
+    },
+  },
+  PT: {
+    name: '葡萄牙',
+    cities: { 里斯本: 'mediterranean', 波尔图: 'maritime', 布拉加: 'maritime', 科英布拉: 'mediterranean', 法鲁: 'mediterranean', 丰沙尔: 'mild', 塞图巴尔: 'mediterranean', 温哈什: 'continental' },
+    clubs: {
+      1: [['本菲卡', '本菲卡', '里斯本'], ['葡萄牙体育', '葡体', '里斯本'], ['波尔图', '波尔图', '波尔图'], ['布拉加', '布拉加', '布拉加']],
+      2: [['马里迪莫', '马里迪莫', '丰沙尔'], ['法鲁人体育', '法鲁人', '法鲁']],
+      3: [['科英布拉大学', '科英布拉', '科英布拉']],
+      5: [['贝伦人', '贝伦人', '里斯本'], ['塞图巴尔胜利', '塞图巴尔', '塞图巴尔'], ['温哈什体育', '温哈什', '温哈什']],
+    },
+  },
+  BR: {
+    name: '巴西',
+    cities: { 里约热内卢: 'tropical', 圣保罗: 'subtropical', 巴西利亚: 'tropical', 贝洛奥里藏特: 'tropical', 萨尔瓦多: 'tropical', 累西腓: 'tropical', 阿雷格里港: 'subtropical', 库里蒂巴: 'humid', 桑托斯: 'tropical', 奥萨斯库: 'subtropical', 里贝朗普雷图: 'tropical' },
+    clubs: {
+      1: [['弗拉门戈', '弗拉门戈', '里约热内卢'], ['帕尔梅拉斯', '帕尔梅拉斯', '圣保罗'], ['桑托斯', '桑托斯', '桑托斯'], ['格雷米奥', '格雷米奥', '阿雷格里港']],
+      2: [['科里蒂巴', '科里蒂巴', '库里蒂巴'], ['博塔弗戈SP', '博塔弗戈SP', '里贝朗普雷图']],
+      3: [['累西腓航海', '累西腓航海', '累西腓']],
+      5: [['美洲RJ', '美洲RJ', '里约热内卢'], ['国民SP', '国民SP', '圣保罗'], ['奥达斯SP', '奥达斯SP', '奥萨斯库']],
+    },
+  },
+  KR: {
+    name: '韩国',
+    cities: { 首尔: 'humid', 釜山: 'coastal', 仁川: 'coastal', 水原: 'humid', 大邱: 'continental', 大田: 'continental', 蔚山: 'coastal', 济州: 'subtropical', 全州: 'humid', 春川: 'continental', 坡州: 'continental', 平泽: 'humid' },
+    clubs: {
+      1: [['首尔FC', '首尔FC', '首尔'], ['全北现代', '全北现代', '全州'], ['蔚山HD', '蔚山HD', '蔚山']],
+      2: [['水原三星蓝翼', '水原三星', '水原'], ['釜山偶像', '釜山偶像', '釜山']],
+      3: [['春川市民', '春川市民', '春川'], ['坡州市民', '坡州市民', '坡州']],
+      5: [['首尔中浪', '首尔中浪', '首尔'], ['平泽市民', '平泽市民', '平泽'], ['全州市民', '全州市民', '全州']],
+    },
+  },
+};
+
+const INTERNATIONAL_STARS = [
+  ['haaland', '埃尔林·哈兰德', 'NO', 'ST', 26, 91],
+  ['mbappe', '基利安·姆巴佩', 'FR', 'ST', 27, 91],
+  ['yamal', '拉明·亚马尔', 'ES', 'RW', 19, 86],
+  ['vinicius', '维尼修斯·儒尼奥尔', 'BR', 'LW', 26, 88],
+  ['salah', '穆罕默德·萨拉赫', 'EG', 'RW', 34, 87],
+  ['son', '孙兴慜', 'KR', 'LW', 34, 84],
+];
+
+function worldRegion(code) {
+  return Object.hasOwn(WORLD_REGIONS, code) ? WORLD_REGIONS[code] : null;
+}
+
+function applyWorldRegion(game, code, city) {
+  const region = worldRegion(code);
+  if (region && !Object.hasOwn(region.cities, city)) return false;
+  const user = game.clubs[game.userClubId];
+  const settings = game.meta.worldRegion || { originalCity: user.city, opponents: {} };
+  if (!region && !game.meta.worldRegion) return true;
+  if (!settings.code) settings.originalCity = user.city;
+  const usesDefaultStadium = user.stadium === `${user.city}体育场`;
+
+  // Keep original club slots after promotion and relegation, and retain all roster and fixture IDs.
+  if (!Object.keys(settings.opponents).length) {
+    const tierSlots = {};
+    for (const club of Object.values(game.clubs)) {
+      if (club.id === user.id) continue;
+      const slot = tierSlots[club.tier] || 0;
+      tierSlots[club.tier] = slot + 1;
+      settings.opponents[club.id] = {
+        tier: club.tier, slot, name: club.name, short: club.short, city: club.city, stadium: club.stadium,
+      };
+    }
+  }
+  settings.code = region ? code : '';
+  settings.city = region ? city : '';
+  game.meta.worldRegion = settings;
+  user.city = region ? city : settings.originalCity;
+  if (usesDefaultStadium) user.stadium = `${user.city}体育场`;
+  user.climate = region?.cities[city] || '';
+
+  const cities = Object.keys(region?.cities || {});
+  const usedNames = new Set([user.name]);
+  for (const [id, original] of Object.entries(settings.opponents)) {
+    const club = game.clubs[id];
+    if (!club) continue;
+    const real = region?.clubs?.[original.tier]?.[original.slot];
+    const named = real && !usedNames.has(real[0]) ? real : null;
+    const name = named?.[0] || original.name;
+    const clubCity = region ? (named?.[2] || cities[(Number(id) - 1) % cities.length]) : original.city;
+    if (named && !Object.hasOwn(original, 'logo')) original.logo = club.logo;
+    if (Object.hasOwn(original, 'logo')) {
+      club.logo = named ? makeCrest(club.colors, name, club.id % 4, club.id) : original.logo;
+    }
+    club.name = name;
+    club.short = named?.[1] || original.short;
+    club.city = clubCity;
+    club.stadium = region ? `${clubCity}体育场` : original.stadium;
+    club.climate = region?.cities[clubCity] || '';
+    usedNames.add(name);
+  }
+  return true;
+}
+
+function addInternationalStars() {
+  const settings = G.meta.worldRegion;
+  if (!worldRegion(settings?.code)?.clubs || G.meta.internationalStarsIntroduced) return;
+  const clubs = otherClubs().filter(club => club.tier === 1);
+  if (!clubs.length) return;
+  for (const [index, [key, name, nat, pos, age, quality]] of INTERNATIONAL_STARS.entries()) {
+    const club = clubs[index % clubs.length];
+    const usedNumbers = new Set(squadPlayers(club).map(p => p.number));
+    let number = 1;
+    while (usedNumbers.has(number)) number++;
+    const p = makePlayer({ name, nat: NAT_BY_CODE[nat], pos, age, quality, number, clubId: club.id, contract: 3, transferStatus: 'listed' });
+    p.internationalStar = key;
+    G.players[p.id] = p;
+    club.squad.push(p.id);
+    club.wageBudget += p.wage;
+  }
+  G.meta.internationalStarsIntroduced = true;
+}
+
 const CLUB_COLOR_POOL = [
   ['#b74e47','#f2e6d0'], ['#3f76a1','#f0e7d2'], ['#c5a047','#17231a'], ['#4d8f68','#f5e9ce'],
   ['#8461a5','#f4e8d7'], ['#b46c3b','#f3e9d5'], ['#3a8680','#f1e4c9'], ['#8e8a3c','#f7eed7'],
@@ -3112,7 +3315,7 @@ function reportBody(gains, injuries) {
 }
 function showTrainingReport(report, dayLabel) {
   const body = `<div class="flex between" style="margin-bottom:12px"><div><div class="label">${esc(dayLabel)} · 训练报告</div><div style="font-size:18px;font-weight:650">${esc(report.focus)} · ${esc(report.intensity)}</div></div><div class="tag green">${report.trained} 人参加</div></div>${reportBody(report.gains, report.injuries)}`;
-  openModal({ kicker: '训练与恢复', title: report.gains.length ? '训练有所收获' : '训练结束', body, actions: `<button class="btn primary" data-action="close-modal">继续</button>` });
+  openModal({ kicker: '训练与恢复', title: report.gains.length ? '训练有所收获' : '训练结束', body, actions: `<button class="btn ghost" data-action="nav" data-screen="youth">去招募</button><button class="btn primary" data-action="close-modal">继续</button>` });
 }
 
 /* -------------------------------------------------------------------------
@@ -3270,7 +3473,7 @@ function kitForDraft() {
 }
 function makeSetupDraft() {
   return {
-    stage: 'welcome', clubName: '青岚竞技', manager: '', city: '青岚', stadium: '青岚体育场',
+    stage: 'welcome', clubName: '青岚竞技', manager: '', city: '青岚', stadium: '青岚体育场', regionCode: '', regionCity: '',
     primary: '#b74e47', secondary: '#f2e6d0', kitPattern: 'sash', crestStyle: 0,
     logo: null, kitImage: null, seed: (Math.random() * 0xFFFFFFFF) >>> 0, world: null,
     selected: [], recommendationMade: false, created: false,
@@ -3348,13 +3551,27 @@ function setupStep(n, label) {
   const current = SETUP.stage === 'identity' ? 1 : SETUP.stage === 'look' ? 2 : SETUP.stage === 'recruit' ? 3 : 1;
   return `<div class="setup-step ${n === current ? 'active' : n < current ? 'done' : ''}"><span class="sn">${n}</span><span>${label}</span></div>`;
 }
+function worldCityOptions(code, city) {
+  const region = worldRegion(code);
+  if (!region) return '<option value="">使用原有城市</option>';
+  return Object.keys(region.cities).map(name =>
+    `<option value="${name}" ${name === city ? 'selected' : ''}>${name}</option>`).join('');
+}
+function worldRegionFields(code, city) {
+  return `<label class="field"><span>国家与地区</span><select id="world-region">
+    <option value="">原版虚构世界</option>
+    ${Object.entries(WORLD_REGIONS).map(([key, region]) =>
+      `<option value="${key}" ${key === code ? 'selected' : ''}>${region.name}</option>`).join('')}
+    </select></label><label class="field"><span>地区城市</span><select id="world-city" ${worldRegion(code) ? '' : 'disabled'}>${worldCityOptions(code, city)}</select></label>`;
+}
 function setupIdentity() {
   return `<div class="setup-card"><div class="setup-steps">${setupStep(1,'俱乐部身份')}${setupStep(2,'队徽与球衣')}${setupStep(3,'组建初始阵容')}</div>
     <div class="setup-body"><div class="kicker">Step 01 / Identity</div><h2>先给这支球队一个名字。</h2><p class="lead">名字、城市、球场都可以自己决定。预算固定为 ${fmtMoney(800000)}，其中的一部分将用于签下你最初的球员。你从城市联赛——联赛体系的第五级别开始。</p>
-      <div class="form-grid">
+      <p class="small muted" style="margin-bottom:10px">地区可选。国际地区包含部分现实球队与球星，阵容由游戏模拟。</p><div class="form-grid">
         <label class="field"><span>俱乐部名称</span><input data-setup="clubName" maxlength="14" value="${esc(SETUP.clubName)}" placeholder="例如：青岚竞技"></label>
         <label class="field"><span>主教练姓名</span><input data-setup="manager" maxlength="12" value="${esc(SETUP.manager)}" placeholder="你的名字"></label>
-        <label class="field"><span>所在城市</span><input data-setup="city" maxlength="8" value="${esc(SETUP.city)}"></label>
+        ${worldRegionFields(SETUP.regionCode, SETUP.regionCity)}
+        <label class="field" id="setup-custom-city" ${SETUP.regionCode ? 'hidden' : ''}><span>自定义城市</span><input data-setup="city" maxlength="8" value="${esc(SETUP.city)}"></label>
         <label class="field"><span>主场名称</span><input data-setup="stadium" maxlength="16" value="${esc(SETUP.stadium)}"></label>
         <div class="full"><div class="hairline"></div><div class="flex gap16" style="flex-wrap:wrap"><div><div class="label">初始资金</div><div class="num" style="font-size:19px;color:var(--gold-bright)">${fmtMoney(800000)}</div></div><div><div class="label">起始级别</div><div style="font-size:19px">第五级别 · 城市联赛</div></div><div><div class="label">董事会预期</div><div style="font-size:19px">先活下来</div></div></div></div>
       </div></div>
@@ -3515,6 +3732,8 @@ function finishOnboarding() {
   if (totalFee > w.clubs[USER_CLUB_ID].cash) errors.push('签约费超过初始预算');
   if (errors.length) return toast('阵容还不完整', errors.join('；'), 'bad');
   G = w; _rngState = w.rngState;
+  applyWorldRegion(G, SETUP.regionCode, SETUP.regionCity);
+  addInternationalStars();
   const c = userClub();
   c.cash = 800000;
   const fees = selected.reduce((a,p) => a + onboardingFee(p), 0);
@@ -3536,7 +3755,7 @@ function finishOnboarding() {
   c.ledger = [];
   addLedger(-fees, '初始阵容签约费', `${selected.length} 名球员的注册与签字费用`, 'transfer');
   setBoardGoal();
-  addNews('欢迎来到青岚', `${managerName()}，董事会欢迎你接手${c.name}。本赛季的目标是${G.board.goal}。城市联赛的每一分都不容易。`, 'club');
+  addNews(`欢迎来到${c.city}`, `${managerName()}，董事会欢迎你接手${c.name}。本赛季的目标是${G.board.goal}。城市联赛的每一分都不容易。`, 'club');
   addNews('转会窗已开启', '季初转会窗开放至第 4 周。自由球员可以在任何时候签约，其他俱乐部球员需要在窗口内完成谈判。', 'transfer');
   addNews('三份主赞助报价', '财务部收到了三份主赞助合同报价，签字费立即到账，之后每周支付。前往财政中心选择一份签约。', 'finance');
   G.season.transferWindowOpen = true;
@@ -3751,27 +3970,47 @@ function renderSquad() {
 /* -------------------------------------------------------------------------
    15. 训练页
    ------------------------------------------------------------------------- */
+function renderDevelopmentNav(active) {
+  const c = userClub();
+  const streetUsed = c.streetLastDay === G.meta.totalDays;
+  const streetDisabled = streetUsed || c.cash < 3000;
+  const streetText = streetUsed ? '今日已试训' : c.cash < 3000 ? '试训资金不足' : '街头试训 · ¥3,000';
+  return `<div class="development-nav">
+    <nav class="development-tabs" aria-label="球员培养">${[['training','训练基地'], ['youth','青训与招募']].map(([screen, label]) =>
+      `<button class="btn ${screen === active ? 'selected' : 'ghost'}" data-action="nav" data-screen="${screen}" ${screen === active ? 'aria-current="page"' : ''}>${label}</button>`).join('')}</nav>
+    <div class="btn-row development-shortcuts">
+      ${G.meta.testMode ? '<button class="btn ghost" data-action="test-youth-ten-pull">青训十连抽</button><button class="btn ghost" data-action="test-street-ten-pull">街头十连抽</button>' : ''}
+      <button class="btn ${active === 'youth' ? 'primary' : 'ghost'}" data-action="street-recruit" ${streetDisabled ? 'disabled' : ''}>${streetText}</button>
+    </div>
+  </div>`;
+}
 function renderTraining() {
   const c = userClub();
   const squad = getUserSquadSorted();
   const focus = TRAINING_FOCUS[G.trainer.focus] || TRAINING_FOCUS.balanced;
   const isRecoveryFocus = G.trainer.focus === 'rest' || G.trainer.focus === 'recovery';
-  const intensity = isRecoveryFocus ? INTENSITY.light : (INTENSITY[G.trainer.intensity] || INTENSITY.normal);
+  const intensityKey = isRecoveryFocus ? 'light' : (G.trainer.intensity || 'normal');
+  const intensity = INTENSITY[intensityKey] || INTENSITY.normal;
   const d = G.season.day;
   const matchday = d === 5;
-  const canTrain = d < 5;
+  const canTrain = d < 5 && !G.meta.bankrupt;
   const sortedByFit = squad.slice().sort((a,b) => a.fitness - b.fitness);
   const report = G.trainer.lastReport;
   const log = G.trainer.weeklyLog.slice().reverse();
-  return `<div class="page-head"><div><div class="kicker">Training Ground</div><h1>训练基地</h1><div class="sub">每天的训练都会消耗体力，但很少会立刻带来明显提升。真正的成长来自长期坚持。</div></div><div class="flex gap8"><span class="tag ${c.groundOwned?'green':'orange'}">${c.groundOwned?'自有训练基地':'租赁训练场地'}</span><span class="tag">训练设施 ${c.facility.training} 级</span><span class="tag">医疗 ${c.facility.medical} 级</span></div></div>
+  return `<div class="page-head development-heading"><h1>训练基地</h1><div class="flex gap8 wrap"><span class="tag ${c.groundOwned?'green':'orange'}">${c.groundOwned?'自有训练基地':'租赁训练场地'}</span><span class="tag">训练设施 ${c.facility.training} 级</span><span class="tag">医疗 ${c.facility.medical} 级</span></div></div>
+  ${renderDevelopmentNav('training')}
   <div class="week-strip">${Array.from({length:7}).map((_,i) => `<div class="day-card ${i===d?'today':i===5?'matchday':''} ${i<d?'done':''}"><div class="dw">${dayName(i)}</div><div class="dd">${dateForWeek(G.season.week,i).getDate()}</div><div class="ds">${i===5?'比赛':i===6?'恢复':i<d?'已过':i===d?'今天':'待训练'}</div></div>`).join('')}</div>
   ${matchday ? `<div class="card pad" style="border-color:rgba(120,201,158,.28);background:rgba(120,201,158,.035);margin-bottom:14px"><div class="flex between wrap gap12"><div><div class="kicker">比赛日</div><h2 style="font-size:20px;margin-top:3px">今天不能训练。你可以亲自指挥，也可以让助教冒险代管。</h2><p class="muted small" style="margin-top:3px">调整好阵容与战术后，进入赛前部署。</p></div><button class="btn primary" data-action="match-setup">进入比赛</button></div></div>` : d===6 ? `<div class="card pad" style="border-color:rgba(215,184,107,.25);margin-bottom:14px"><div class="flex between wrap gap12"><div><div class="kicker">周日</div><h2 style="font-size:20px;margin-top:3px">给球队一个完整的恢复日。</h2><p class="muted small" style="margin-top:3px">今天不会安排训练，结束本周后将进入下一周。</p></div><button class="btn primary" data-action="finish-week">结束本周</button></div></div>` : ''}
   <div class="training-layout"><div class="col gap16">
-    <div class="card pad"><div class="section-title"><div><h2>今日训练</h2><div class="sub">${dayName(d)} · ${d<5?'训练后自动进入下一天':'今日不安排训练'}</div></div><div class="tag ${intensity.name==='高强度'?'red':intensity.name==='轻松'?'green':'gold'}">${intensity.name}</div></div>
-      <div class="focus-grid">${Object.entries(TRAINING_FOCUS).map(([k,v]) => `<button class="focus-card ${G.trainer.focus===k?'active':''}" data-action="training-focus" data-key="${k}" ${!canTrain?'disabled':''}><strong>${v.name}</strong><span>${v.desc}</span><span style="color:var(--faint);margin-top:4px">体能消耗 ${v.fitness?Math.round(v.fitness*intensity.fitness*TRAINING_FATIGUE_MULT):0} · 成长 ${v.gain?'小概率':'无'}</span></button>`).join('')}</div>
-      <div class="hairline"></div><div class="flex between gap12 wrap"><div><div class="label">训练强度</div><div class="intensity-row" style="margin-top:5px">${Object.entries(INTENSITY).map(([k,v]) => `<button class="intensity-btn ${G.trainer.intensity===k?'active':''}" data-action="training-intensity" data-key="${k}" ${!canTrain || G.trainer.focus==='rest' || G.trainer.focus==='recovery'?'disabled':''}>${v.name}</button>`).join('')}</div></div><div style="max-width:260px"><div class="xsmall faint">预计受伤风险：<span class="${intensity.inj>2?'red':intensity.inj>1?'orange':'green'}">${getInjuryRiskText(G.trainer.intensity)}</span> · 医疗等级可降低风险</div><div class="xsmall faint" style="margin-top:3px">高强度提升更快，同时消耗更多体力。</div></div></div>
-      <div class="btn-row" style="margin-top:15px"><button class="btn primary" data-action="train-day" ${!canTrain?'disabled':''}>完成今日训练并推进</button><button class="btn ghost" data-action="train-week" ${!canTrain?'disabled':''}>一键训练至比赛日</button><button class="btn ghost" data-action="rest-week" ${!canTrain?'disabled':''}>恢复训练至比赛日</button><button class="btn ghost" data-action="rest-day" ${!canTrain?'disabled':''}>休息一天</button></div>
-      ${d>=5 ? `<p class="xsmall orange" style="margin-top:9px">比赛日必须完成本轮；可以亲自指挥，也可以冒险跳过。</p>` : ''}
+    <div class="card pad"><div class="training-plan">
+      <div><div class="label">${dayName(d)} · 今日计划</div><h2>${focus.name} <span>· ${intensity.name}</span></h2>${canTrain ? '<p class="small muted">完成训练后进入下一天。</p>' : '<p class="small muted">今日不安排训练。</p>'}</div>
+      ${canTrain ? '<button class="btn primary" data-action="train-day">开始今日训练</button>' : ''}
+    </div>
+    ${canTrain ? `<div class="training-options">
+      <div class="focus-grid">${Object.entries(TRAINING_FOCUS).map(([k,v]) => `<button class="focus-card ${G.trainer.focus===k?'active':''}" data-action="training-focus" data-key="${k}" aria-pressed="${G.trainer.focus===k}"><strong>${v.name}</strong><span>${v.desc}</span><span style="color:var(--faint);margin-top:4px">体能消耗 ${v.fitness?Math.round(v.fitness*intensity.fitness*TRAINING_FATIGUE_MULT):0} · 成长 ${v.gain?'小概率':'无'}</span></button>`).join('')}</div>
+      <div class="hairline"></div><div class="flex between gap12 wrap"><div><div class="label">训练强度</div><div class="intensity-row" style="margin-top:5px">${Object.entries(INTENSITY).map(([k,v]) => `<button class="intensity-btn ${intensityKey===k?'active':''}" data-action="training-intensity" data-key="${k}" aria-pressed="${intensityKey===k}" ${isRecoveryFocus?'disabled':''}>${v.name}</button>`).join('')}</div></div><div style="max-width:260px"><div class="xsmall faint">预计受伤风险：<span class="${intensity.inj>2?'red':intensity.inj>1?'orange':'green'}">${getInjuryRiskText(intensityKey)}</span> · 医疗等级可降低风险</div><div class="xsmall faint" style="margin-top:3px">高强度提升更快，同时消耗更多体力。</div></div></div>
+      <div class="btn-row training-secondary"><button class="btn ghost" data-action="train-week">训练至比赛日</button><button class="btn ghost" data-action="rest-week">恢复至比赛日</button><button class="btn ghost" data-action="rest-day">休息一天</button></div>
+    </div>` : ''}
     </div>
     <div class="card pad"><div class="section-title"><div><h2>本周训练记录</h2><div class="sub">成长是累加的，但不会超过球员的潜力上限。</div></div><span class="tag">${log.length} 次记录</span></div>${report?`<div class="tactic-note" style="margin-bottom:10px"><strong>${report.day||'最近一次'}：</strong>${report.gains?.length?`${report.gains.length} 项能力得到提升。`:'没有明显能力提升。'}${report.injuries?.length?` ${report.injuries.length} 人受伤。`:''}</div>`:''}<div class="training-log">${log.length ? log.map(x => `<div class="log-row"><span class="daytag">${esc(x.day||'记录')}</span><span>${esc(x.focus||'训练')}${x.intensity?` · ${esc(x.intensity)}`:''} · ${x.gains?.length||0} 项提升${x.injuries?.length?` · ${x.injuries.length} 人受伤`:''}</span></div>`).join('') : '<div class="empty-state" style="padding:18px"><strong>本周还没有训练</strong>选择训练重点，然后完成今日训练。</div>'}</div></div>
   </div>
@@ -3794,7 +4033,9 @@ function marketPlayerIds() {
   }
   for (const id of G.freeAgents) if (player(id) && !valid.includes(id)) valid.push(id);
   G.market.playerIds = [...new Set(valid)];
-  return G.market.playerIds.slice();
+  if (!worldRegion(G.meta.worldRegion?.code)?.clubs) return G.market.playerIds.slice();
+  const stars = Object.values(G.players).filter(p => p.internationalStar && p.clubId !== G.userClubId && !p.loan);
+  return [...new Set([...G.market.playerIds, ...stars.map(p => p.id)])];
 }
 function askingPriceFor(p) {
   if (!p) return 0;
@@ -4219,7 +4460,7 @@ function startBuyNegotiation(playerId, mode = 'buy') {
 }
 function openFreeAgentNegotiation(playerId) {
   const p = player(playerId), c = userClub();
-  if (!p || !c) return;
+  if (!p || !c || p.clubId || !G.freeAgents.includes(playerId)) return;
   if (c.squad.length >= SQUAD_LIMIT) return toast('阵容已满', `一线队最多 ${SQUAD_LIMIT} 人。`, 'bad');
   const existing = G.negotiations.find(n => n.kind === 'free' && n.playerId === p.id && n.status === 'open');
   if (existing) { openNegotiation(existing.id); return; }
@@ -4271,7 +4512,7 @@ function openNegotiation(negoId) {
       <div class="flex between" style="margin-bottom:10px"><div><div class="label">球员周薪期望</div><div class="num gold" style="font-size:19px">${fmtWage(demand.wage)}</div></div><div class="tr"><div class="label">期望签字费</div><div class="num" style="font-size:17px">${fmtMoney(demand.bonus)}</div></div><div class="tr"><div class="label">倾向合同</div><div class="num" style="font-size:17px">${demand.years} 年</div></div></div>
       <div class="nego-log">${nego.log.map(l => `<div class="nego-msg ${l.who}">${esc(l.text)}</div>`).join('')}</div>
       <div class="nego-form"><label>周薪报价<input id="nego-wage" type="number" min="300" step="50" value="${Math.round((demand.wage*.84+p.wage*.16)/50)*50}"></label><label>合同年限<select id="nego-years"><option value="1">1 年</option><option value="2">2 年</option><option value="3">3 年</option><option value="4">4 年</option><option value="5">5 年</option></select></label><label>签字费<input id="nego-bonus" type="number" min="0" step="500" value="${Math.round(demand.bonus*.65/500)*500}"></label><label>球队定位<select id="nego-role"><option value="star">核心球员</option><option value="rotation" selected>轮换主力</option><option value="squad">替补深度</option></select></label></div>
-      <div class="nego-footer"><span class="xsmall faint">转会费 ${fmtMoney(nego.lastOffer?.fee || 0)} · 球员会看重工资、定位、俱乐部级别与签字费。</span><button class="btn primary" data-action="submit-contract-offer" data-id="${nego.id}">提交合同</button></div>`,
+      <div class="nego-footer"><span class="xsmall faint">转会费 ${fmtMoney(nego.lastOffer?.fee || 0)} · 球员会看重工资、定位、俱乐部级别与签字费。</span><button class="btn primary" data-action="submit-contract-offer" data-id="${nego.id}">提交合同</button>${p.testStreet ? `<button class="btn" data-action="submit-contract-offer" data-id="${nego.id}" data-next="training">提交并去训练</button>` : ''}</div>`,
       actions: `<button class="btn ghost" data-action="cancel-negotiation" data-id="${nego.id}">退出谈判</button>`, wide: true,
     });
   }
@@ -4315,10 +4556,11 @@ function submitBuyOffer(negoId) {
   }
   saveGame(); closeModal(); openNegotiation(nego.id); renderApp();
 }
-function submitContractOffer(negoId) {
+function submitContractOffer(negoId, next) {
   const nego = G.negotiations.find(n => n.id === negoId);
-  if (!nego) return;
+  if (nego?.status !== 'open') return;
   const p = player(nego.playerId), c = userClub();
+  if (!p || (nego.kind === 'free' && p.clubId)) return;
   const wage = Math.max(300, Number($('#nego-wage')?.value || 0));
   const years = clamp(Number($('#nego-years')?.value || 2), 1, 5);
   const bonus = Math.max(0, Number($('#nego-bonus')?.value || 0));
@@ -4339,7 +4581,7 @@ function submitContractOffer(negoId) {
     const agentFee = Math.max(1000, Math.round(transferFee * .05 / 500) * 500);
     const upfrontFee = install > 1 ? Math.round(transferFee / install) : transferFee;
     if (c.cash < upfrontFee + agentFee + bonus) return toast('资金不足', `需要至少 ${fmtMoney(upfrontFee+agentFee+bonus)} 的现金。`, 'bad');
-    finalizeIncomingTransfer(nego, { wage, years, bonus, role, transferFee, install, sellOn: nego.lastOffer?.sellOn || 0, agentFee });
+    finalizeIncomingTransfer(nego, { wage, years, bonus, role, transferFee, install, sellOn: nego.lastOffer?.sellOn || 0, agentFee }, next);
   } else {
     nego.patience--;
     const msg = wageRatio < .86 ? `球员希望周薪至少达到 ${fmtWage(demand.wage)}。他不想在收入上做出让步。` : bonus < demand.bonus * .35 ? `签字费偏低。经纪团队希望至少得到 ${fmtMoney(demand.bonus)}。` : role === 'squad' ? '球员不愿意接受替补定位，他相信自己能在你的球队踢上主力。' : '球员还在犹豫。他需要看到更明确的诚意。';
@@ -4352,7 +4594,7 @@ function submitContractOffer(negoId) {
     saveGame(); closeModal(); openNegotiation(nego.id); renderApp();
   }
 }
-function finalizeIncomingTransfer(nego, terms) {
+function finalizeIncomingTransfer(nego, terms, next) {
   const p = player(nego.playerId), c = userClub(), seller = nego.sellerClubId ? clubById(nego.sellerClubId) : null;
   if (!p) return;
   if (c.squad.length >= SQUAD_LIMIT) return toast('阵容已满', '请先清理阵容。', 'bad');
@@ -4379,7 +4621,9 @@ function finalizeIncomingTransfer(nego, terms) {
   addNews('新援加盟', `${p.name} 与俱乐部签下 ${terms.years} 年合同，周薪 ${fmtWage(terms.wage)}。`, 'transfer');
   c.bench = bestBenchIds(c, BENCH_SIZE);
   updateUserPlayerInterests();
-  saveGame(); closeModal(); renderApp();
+  saveGame();
+  if (next === 'training') navigateScreen(next);
+  else { closeModal(); renderApp(); }
   toast('转会完成', `${p.name} 已加入球队。`, 'good');
 }
 function cancelNegotiation(negoId) {
@@ -4517,7 +4761,10 @@ function filterMarketPlayers(ids) {
   if (f.minOvr) arr = arr.filter(p => p.ovr >= Number(f.minOvr));
   if (f.tier && f.tier !== 'ALL') arr = arr.filter(p => f.tier === 'FREE' ? !p.clubId : p.clubId && clubById(p.clubId)?.tier === Number(f.tier));
   if (f.loanOnly) arr = arr.filter(p => p.loanListed || isLoanAvailable(p));
-  if (!transferWindowOpen()) arr = arr.filter(p => !p.clubId);
+  if (!transferWindowOpen()) {
+    const international = worldRegion(G.meta.worldRegion?.code)?.clubs;
+    arr = arr.filter(p => !p.clubId || (international && p.internationalStar));
+  }
   return arr.sort((a,b) => b.ovr - a.ovr || b.potential - a.potential);
 }
 function renderTransfers() {
@@ -4534,10 +4781,10 @@ function renderTransfers() {
   if (UI.marketTab === 'market') {
     body = `<div class="market-layout"><div class="card pad">
       <div class="flex between wrap gap10" style="margin-bottom:10px"><div><div class="kicker">Transfer Market</div><h2 style="font-size:18px">可谈判球员</h2></div><span class="xsmall faint">显示 ${list.length} / ${marketCount} 名球员</span></div>
-      <div class="window-banner ${transferWindowOpen()?'':'closed'}"><span>${transferWindowOpen()?`转会窗开放中 · ${transferWindowLabel()}（第 ${G.season.week} 周）`:'转会窗已关闭。只可签下自由球员，其他俱乐部之间的转会谈判暂停。'}</span>${transferWindowOpen()?'<span class="tag green">OPEN</span>':'<span class="tag red">CLOSED</span>'}</div>
+      <div class="window-banner ${transferWindowOpen()?'':'closed'}"><span>${transferWindowOpen()?`转会窗开放中 · ${transferWindowLabel()}（第 ${G.season.week} 周）`:'转会窗已关闭。只可签下自由球员，其他俱乐部球员仅供查看。'}</span>${transferWindowOpen()?'<span class="tag green">OPEN</span>':'<span class="tag red">CLOSED</span>'}</div>
       <div class="market-filters"><label>搜索<input id="market-q" value="${esc(UI.marketFilters.q)}" placeholder="姓名或国籍"></label><label>位置<select id="market-pos"><option value="ALL">全部</option>${POSITIONS.map(p=>`<option value="${p}" ${UI.marketFilters.pos===p?'selected':''}>${POS_CN[p]}</option>`).join('')}</select></label><label>最高价格<input id="market-price" type="number" min="0" step="1000" value="${esc(UI.marketFilters.maxPrice)}" placeholder="不限"></label><label>最低能力<input id="market-ovr" type="number" min="0" max="100" value="${esc(UI.marketFilters.minOvr)}" placeholder="不限"></label><label>来源<select id="market-tier"><option value="ALL">全部</option><option value="FREE" ${UI.marketFilters.tier==='FREE'?'selected':''}>自由球员</option>${[1,2,3,4,5].map(t=>`<option value="${t}" ${UI.marketFilters.tier==t?'selected':''}>${TIER_NAME(t)}</option>`).join('')}</select></label><div class="flex gap6"><button class="btn primary" data-action="apply-market-filters">筛选</button><button class="btn ghost" data-action="reset-market-filters">重置</button></div></div>
       <div class="flex gap6" style="margin-bottom:10px"><button class="btn sm ${UI.marketFilters.loanOnly?'green':'ghost'}" data-action="toggle-loan-filter">${UI.marketFilters.loanOnly?'只看租借：开':'只看可租借'}</button><button class="btn sm ghost" data-action="update-interests">刷新市场关注</button></div>
-      <div class="player-rows"><div class="player-row header"><span>球员</span><span>位置</span><span class="hide-sm">年龄 / 能力</span><span>合同</span><span class="hide-xs">身价</span><span style="text-align:right">要价 / 操作</span></div>${list.length?list.slice(0,140).map(p => { const club = p.clubId?clubById(p.clubId):null; const price = p.clubId?askingPriceFor(p):0; const loan = p.loanListed || isLoanAvailable(p); return `<div class="player-row"><div class="flex gap8" style="min-width:0">${playerLink(p,club||c,true)}${p.transferStatus==='listed'?'<span class="tag gold">挂牌</span>':''}${loan?'<span class="tag blue hide-sm">可租</span>':''}</div><div>${posTag(p.pos)}</div><div class="hide-sm"><div class="small">${p.age} 岁 · ${Math.round(p.fitness)} 体力</div><div class="flex gap6">${ovrSpan(p.ovr)}<span class="xsmall gold">潜 ${Math.round(p.potential)}</span></div></div><div><div class="small">${club?`${p.contract} 年`:'自由身'}</div><div class="xsmall faint">${club?esc(club.name):'无俱乐部'}</div></div><div class="hide-xs val">${club?fmtMoney(calcValue(p)):'—'}<div class="xsmall faint">${club?esc(club.short):''}</div></div><div style="text-align:right">${club?`<div class="val gold" style="margin-bottom:4px">${fmtMoney(price)}</div><div class="flex gap4" style="justify-content:flex-end"><button class="btn xs" data-action="open-player" data-id="${p.id}">详情</button><button class="btn xs primary" data-action="bid-player" data-id="${p.id}" ${transferWindowOpen()?'':'disabled'}>谈判</button>${loan?`<button class="btn xs ghost" data-action="loan-player" data-id="${p.id}" ${transferWindowOpen()?'':'disabled'}>租</button>`:''}</div>`:`<div class="val green">自由球员</div><div class="flex gap4" style="justify-content:flex-end"><button class="btn xs" data-action="open-player" data-id="${p.id}">详情</button><button class="btn xs primary" data-action="free-sign" data-id="${p.id}">签约</button></div>`}</div></div>`; }).join(''):'<div class="empty-state" style="margin-top:4px"><strong>没有符合条件的球员</strong>调整筛选条件，或等待转会窗口刷新。</div>'}</div>
+      <div class="player-rows"><div class="player-row header"><span>球员</span><span>位置</span><span class="hide-sm">年龄 / 能力</span><span>合同</span><span class="hide-xs">身价</span><span style="text-align:right">要价 / 操作</span></div>${list.length?list.slice(0,140).map(p => { const club = p.clubId?clubById(p.clubId):null; const price = p.clubId?askingPriceFor(p):0; const loan = p.loanListed || isLoanAvailable(p); return `<div class="player-row"><div class="flex gap8" style="min-width:0">${playerLink(p,club||c,true)}${p.internationalStar?'<span class="tag gold">国际球星</span>':p.transferStatus==='listed'?'<span class="tag gold">挂牌</span>':''}${loan?'<span class="tag blue hide-sm">可租</span>':''}</div><div>${posTag(p.pos)}</div><div class="hide-sm"><div class="small">${p.age} 岁 · ${Math.round(p.fitness)} 体力</div><div class="flex gap6">${ovrSpan(p.ovr)}<span class="xsmall gold">潜 ${Math.round(p.potential)}</span></div></div><div><div class="small">${club?`${p.contract} 年`:'自由身'}</div><div class="xsmall faint">${club?esc(club.name):'无俱乐部'}</div></div><div class="hide-xs val">${club?fmtMoney(calcValue(p)):'—'}<div class="xsmall faint">${club?esc(club.short):''}</div></div><div style="text-align:right">${club?`<div class="val gold" style="margin-bottom:4px">${fmtMoney(price)}</div><div class="flex gap4" style="justify-content:flex-end"><button class="btn xs" data-action="open-player" data-id="${p.id}">详情</button><button class="btn xs primary" data-action="bid-player" data-id="${p.id}" ${transferWindowOpen()?'':'disabled'}>谈判</button>${loan?`<button class="btn xs ghost" data-action="loan-player" data-id="${p.id}" ${transferWindowOpen()?'':'disabled'}>租</button>`:''}</div>`:`<div class="val green">自由球员</div><div class="flex gap4" style="justify-content:flex-end"><button class="btn xs" data-action="open-player" data-id="${p.id}">详情</button><button class="btn xs primary" data-action="free-sign" data-id="${p.id}">签约</button></div>`}</div></div>`; }).join(''):'<div class="empty-state" style="margin-top:4px"><strong>没有符合条件的球员</strong>调整筛选条件，或等待转会窗口刷新。</div>'}</div>
     </div><div class="col gap16">
       <div class="card pad"><div class="section-title"><div><h2>转会预算</h2><div class="sub">现金与工资空间</div></div></div><div class="detail-list"><div class="dl-row"><span class="k">可动用现金</span><span class="v gold">${fmtMoney(c.cash)}</span></div><div class="dl-row"><span class="k">当前周薪</span><span class="v">${fmtMoney(clubWageBill(c))}</span></div><div class="dl-row"><span class="k">建议周薪上限</span><span class="v">${fmtMoney(c.wageBudget)}</span></div><div class="dl-row"><span class="k">阵容人数</span><span class="v ${c.squad.length>=SQUAD_LIMIT?'red':''}">${c.squad.length} / ${SQUAD_LIMIT}</span></div><div class="dl-row"><span class="k">合同最后一年</span><span class="v ${expiring.length?'red':''}">${expiring.length} 人</span></div></div><div class="tactic-note" style="margin-top:10px"><strong>提示：</strong>分期付款能降低首期压力，但会占用未来赛季的现金。不要让工资单超过比赛日收入。</div></div>
       <div class="card pad"><div class="section-title"><div><h2>进行中的谈判</h2><div class="sub">俱乐部或球员尚未签字</div></div></div>${activeNego.length?activeNego.map(n => { const p=player(n.playerId),s=clubById(n.sellerClubId); return `<div class="offer-card"><div class="offer-head"><div class="offer-title">${esc(p?.name||'球员')}</div><span class="tag gold">${n.stage==='club'?'俱乐部谈判':'个人合同'}</span></div><div class="offer-meta">${esc(s?.name||'自由球员')} · 第 ${n.rounds+1} 轮</div><button class="btn sm primary" data-action="open-negotiation" data-id="${n.id}" style="margin-top:8px">继续谈判</button></div>`; }).join(''):'<div class="empty-state" style="padding:18px"><strong>没有进行中的谈判</strong>从市场里选择一名球员开始。</div>'}</div>
@@ -4616,26 +4863,29 @@ const YOUTH_HIDDEN_PER_LEVEL = .0004;
 function youthHiddenChance(level) {
   return YOUTH_HIDDEN_BASE + Math.max(1, Number(level) || 1) * YOUTH_HIDDEN_PER_LEVEL;
 }
+function prospectPromotionButton(p, label, next = '') {
+  const club = userClub();
+  const inSquad = p.clubId === club.id;
+  const disabled = inSquad || (G.youthPromotions || 0) >= 3 || club.squad.length >= SQUAD_LIMIT;
+  return `<button class="btn sm ${next ? 'ghost' : 'primary'}" data-action="promote-prospect" data-id="${p.id}" data-next="${next}" ${disabled ? 'disabled' : ''}>${inSquad ? '已提拔' : label}</button>`;
+}
 function renderYouth() {
   const c = userClub();
   const level = c.facility.youth;
   const prospects = (G.youthProspects || []).map(id => player(id)).filter(Boolean);
   const streetUsedToday = c.streetLastDay === G.meta.totalDays;
   const canPromote = Math.max(0, 3 - (G.youthPromotions || 0));
-  return `<div class="page-head"><div><div class="kicker">Academy & Scouting</div><h1>青训与招募</h1><div class="sub">有些天才藏在球探的旧笔记本里，有些藏在城市边缘的水泥球场。你需要花时间，也需要运气。</div></div><div class="flex gap8"><span class="tag gold">青训等级 ${level}</span><span class="tag ${canPromote?'green':'red'}">本赛季可提拔 ${canPromote} 人</span></div></div>
+  const assessmentFee = 30000 + level * 10000;
+  return `<div class="page-head development-heading"><h1>青训与招募</h1><div class="flex gap8 wrap"><span class="tag">青训等级 ${level}</span><span class="tag ${canPromote?'green':'red'}">本赛季可提拔 ${canPromote} 人</span></div></div>
+  ${renderDevelopmentNav('youth')}
   <div class="youth-grid"><div class="col gap16">
-    <div class="card pad"><div class="section-title"><div><div class="kicker">Academy Prospects</div><h2 style="font-size:18px;margin-top:2px">青训营名单</h2><div class="sub">每个赛季末，青训营会根据设施等级产生 1–3 名年轻人。你最多可提拔 3 人进入一线队。</div></div><span class="tag">${prospects.length} 名待提拔</span></div>
-      ${prospects.length?prospects.map(p => `<div class="prospect-card">${shirtAvatar(p,c)}<div class="prospect-main"><div class="prospect-name">${esc(p.name)} ${p.hidden?'<span class="tag gold">隐藏天才</span>':''}</div><div class="prospect-meta">${p.age} 岁 · ${POS_CN[p.pos]} · ${esc(p.nat)} · 当前能力 ${p.ovr}</div><div style="margin-top:4px">${(p.traits||[]).map(t=>`<span class="tag" style="font-size:9px">${TRAITS[t]?.name||t}</span>`).join('')||'<span class="xsmall faint">尚未形成技术标签</span>'}</div></div><div class="potential-range">${Math.round(p.potential)}<span>潜力</span></div><button class="btn sm primary" data-action="promote-prospect" data-id="${p.id}" ${canPromote<=0?'disabled':''}>提拔</button></div>`).join(''):`<div class="empty-state"><strong>青训营暂时空着</strong>赛季结束后，青训主管会根据学院等级提交一份新名单。升级青训设施能提高苗子的质量。</div>`}
-      <div class="hairline"></div><div class="flex between wrap gap10"><div class="xsmall faint">提拔球员将获得 2 年青年合同，周薪较低，但会占用一线队名额。</div><button class="btn ghost sm" data-action="generate-youth-preview" ${prospects.length?'disabled':''}>提前评估青训（需支付评估费）</button></div>
-    </div>
-    <div class="card pad"><div class="section-title"><div><div class="kicker">Street Trials</div><h2 style="font-size:18px;margin-top:2px">民间招募</h2><div class="sub">在城市的野球场、工厂联赛和业余队里寻找被遗漏的人。</div></div><span class="tag ${streetUsedToday?'red':'green'}">${streetUsedToday?'今日已试训':'今日可试训'}</span></div>
-      <div class="street-card"><div class="flex between gap12 wrap"><div><div class="label">试训费用</div><div class="num" style="font-size:23px;color:var(--gold-bright)">¥3,000</div><div class="xsmall muted">每次只能考察一名球员，每天一次。</div></div><button class="btn primary" data-action="street-recruit" ${streetUsedToday?'disabled':''}>开始街头试训</button></div><div class="rarity-note">绝大多数民间球员能力有限，甚至无法立足职业联赛。但其中<b>极低概率</b>会出现拥有惊人潜力的年轻人。坊间流传着五个名字——刘一、罗志弘、谭云开、谭科纬、胡钊豪——没有人知道他们是不是真的存在。<br><span class="faint">每名隐藏球员单次出现概率：0.05%（五人合计 0.25%）。</span></div></div>
-      <div class="flex gap8 wrap" style="margin-top:12px"><span class="tag">低能力也可能高潜力</span><span class="tag">成长取决于训练与出场</span><span class="tag">性格会影响发展</span></div>
+    <div class="card pad"><div class="section-title"><div><h2>青训营名单</h2><div class="sub">${prospects.length} 名待提拔 · 两年青年合同</div></div>${prospects.length ? '' : `<button class="btn ghost sm" data-action="generate-youth-preview" ${c.cash < assessmentFee ? 'disabled' : ''}>提前评估 · ${fmtMoney(assessmentFee)}</button>`}</div>
+      ${prospects.length?prospects.map(p => `<div class="prospect-card">${shirtAvatar(p,c)}<div class="prospect-main"><div class="prospect-name">${esc(p.name)} ${p.hidden?'<span class="tag gold">隐藏天才</span>':''}</div><div class="prospect-meta">${p.age} 岁 · ${POS_CN[p.pos]} · ${esc(p.nat)} · 当前能力 ${p.ovr}</div><div style="margin-top:4px">${(p.traits||[]).map(t=>`<span class="tag" style="font-size:9px">${TRAITS[t]?.name||t}</span>`).join('')||'<span class="xsmall faint">尚未形成技术标签</span>'}</div></div><div class="potential-range">${Math.round(p.potential)}<span>潜力</span></div><div class="development-player-actions">${prospectPromotionButton(p, '提拔')}${prospectPromotionButton(p, '提拔并去训练', 'training')}</div></div>`).join(''):`<div class="empty-state"><strong>青训营暂时空着</strong>赛季结束后，青训主管会根据学院等级提交一份新名单。升级青训设施能提高苗子的质量。</div>`}
     </div>
     <div class="card pad"><div class="section-title"><div><h2 style="font-size:17px">青训设施</h2><div class="sub">更高级的学院需要更多维护费</div></div><button class="btn sm" data-action="open-facility" data-type="youth">升级学院</button></div><div class="flex between" style="align-items:center"><div class="academy-level"><div class="v">${level}</div><div class="u">/ 5 级</div></div><div class="flex gap4">${Array.from({length:5}).map((_,i)=>`<span style="width:22px;height:5px;border-radius:2px;background:${i<level?'var(--gold)':'rgba(255,255,255,.09)'}"></span>`).join('')}</div></div><div class="tactic-note" style="margin-top:10px"><strong>学院等级影响：</strong>赛季末青训人数、初始能力、潜力上限。等级越高，出现高潜力苗子的概率越大，但每级维护费会显著提高。</div></div>
   </div>
-  <div class="col gap16"><div class="card pad"><div class="section-title"><div><h2>招募纪律</h2><div class="sub">一次签约不能解决所有问题</div></div></div><div class="tutorial-list"><div class="tutorial-item"><span class="ti">01</span><div><strong>潜力不是即战力</strong>低能力的年轻人需要训练和比赛时间。把 18 岁的潜力股直接放进首发，可能会输掉现在。</div></div><div class="tutorial-item"><span class="ti">02</span><div><strong>训练会消耗体力</strong>高强度训练提高成长概率，也增加伤病风险。赛季很漫长，轮换比一次训练更重要。</div></div><div class="tutorial-item"><span class="ti">03</span><div><strong>隐藏天才</strong>极低概率出现的命运之子，初始能力并不高，但潜力上限为 100。发现只是开始，培养才是答案。</div></div><div class="tutorial-item"><span class="ti">04</span><div><strong>合同与时间</strong>青训和民间球员的合同成本较低，但他们也会成长、要求更高的工资。提前续约，避免被人免费挖走。</div></div></div></div>
-    <div class="card pad"><div class="section-title"><div><h2>球探网络</h2><div class="sub">本地与区域覆盖</div></div></div><div class="detail-list"><div class="dl-row"><span class="k">球探人数</span><span class="v">${Math.max(1,Math.round(level))} 人</span></div><div class="dl-row"><span class="k">覆盖范围</span><span class="v">${level>=4?'全国':level>=2?'区域':'本城'}</span></div><div class="dl-row"><span class="k">今日试训</span><span class="v">${streetUsedToday?'已完成':'尚未使用'}</span></div><div class="dl-row"><span class="k">下次青训评估</span><span class="v">赛季结束</span></div></div></div>
+  <div class="col gap16">
+    <div class="card pad"><div class="section-title"><div><h2>球探网络</h2><div class="sub">本地与区域覆盖</div></div></div><div class="detail-list"><div class="dl-row"><span class="k">球探人数</span><span class="v">${Math.max(1,Math.round(level))} 人</span></div><div class="dl-row"><span class="k">覆盖范围</span><span class="v">${level>=4?'全国':level>=2?'区域':'本城'}</span></div><div class="dl-row"><span class="k">今日试训</span><span class="v">${streetUsedToday?'已完成':'尚未使用'}</span></div><div class="dl-row"><span class="k">下次青训评估</span><span class="v">赛季结束</span></div></div><p class="small muted scouting-note">每天可试训 1 人。每名隐藏球员的单次抽取概率为 0.05%。</p></div>
   </div></div>`;
 }
 function createHiddenPlayer(template) {
@@ -4711,13 +4961,13 @@ function streetRecruit() {
     body: `<div class="player-hero"><div class="player-big-shirt">${POS_CN[candidate.pos]}</div><div><div class="player-hero-name">${esc(candidate.name)} ${isHidden?'<span class="tag gold">隐藏天才</span>':''}</div><div class="player-hero-meta">${candidate.age} 岁 · ${POS_CN[candidate.pos]} · ${esc(candidate.nat)} · ${candidate.height}cm · ${candidate.foot}脚</div><div class="player-hero-badges">${posTag(candidate.pos)}<span class="tag">能力 ${candidate.ovr}</span><span class="tag ${isHidden?'gold':''}">潜力 ${Math.round(candidate.potential)}</span><span class="tag">${esc(candidate.personality?.name||'职业')}</span></div></div><div class="ovr-hero"><div class="v">${candidate.ovr}</div><div class="k">当前能力</div></div></div>
     ${isHidden?`<div class="tactic-note" style="border-color:rgba(215,184,107,.45);background:rgba(215,184,107,.08);margin-bottom:12px"><strong>球探手记：</strong>${esc(HIDDEN_PLAYERS.find(h=>h.key===candidate.hiddenKey)?.tagline)}<br>他的当前能力并不起眼，但潜力上限为 <b>100</b>。如果给予足够的时间和正确的训练，他可能成为这支球队的传奇。</div>`:`<div class="tactic-note" style="margin-bottom:12px"><strong>球探评价：</strong>${candidate.potential-candidate.ovr>=20?'技术粗糙，但身体条件与成长空间值得关注。':candidate.ovr>=42?'比预想中成熟，能够立刻参与轮换。':'能力普通，需要长期训练才可能进入一线队。'}</div>`}
     <div class="detail-grid"><div><div class="stat-block-title">能力属性</div><div class="attr-grid">${attributes}</div></div><div><div class="stat-block-title">签约条件</div><div class="detail-list"><div class="dl-row"><span class="k">签约费</span><span class="v gold">${fmtMoney(fee)}</span></div><div class="dl-row"><span class="k">期望周薪</span><span class="v">${fmtWage(candidate.wage)}</span></div><div class="dl-row"><span class="k">合同年限</span><span class="v">3 年</span></div><div class="dl-row"><span class="k">位置</span><span class="v">${POS_CN[candidate.pos]}</span></div><div class="dl-row"><span class="k">性格</span><span class="v">${esc(candidate.personality?.name)}</span></div></div><div class="stat-block-title" style="margin-top:10px">技术标签</div><div class="trait-list">${(candidate.traits||[]).map(t=>`<span class="tag gold">${TRAITS[t]?.name||t}</span>`).join('')||'<span class="tag">无</span>'}</div></div></div>`,
-    actions: `<button class="btn ghost" data-action="close-modal">先不签约</button><button class="btn primary" data-action="sign-street" data-id="${candidate.id}" data-fee="${fee}">签下他 · ${fmtMoney(fee)}</button>`, wide: true,
+    actions: `<button class="btn ghost" data-action="close-modal">先不签约</button><button class="btn" data-action="sign-street" data-id="${candidate.id}" data-fee="${fee}">仅签约 · ${fmtMoney(fee)}</button><button class="btn primary" data-action="sign-street" data-id="${candidate.id}" data-fee="${fee}" data-next="training">签约并去训练 · ${fmtMoney(fee)}</button>`, wide: true,
   });
   saveGame(); renderApp();
 }
-function signStreetCandidate(id, fee) {
+function signStreetCandidate(id, fee, next) {
   const p = player(id), c = userClub();
-  if (!p || !c) return;
+  if (!p || !c || p.clubId || !G.freeAgents.includes(id)) return;
   if (c.squad.length >= SQUAD_LIMIT) return toast('阵容已满', '无法签下更多球员。', 'bad');
   if (c.cash < fee) return toast('资金不足', `需要 ${fmtMoney(fee)}。`, 'bad');
   addLedger(-fee, `${p.name} 签约费`, '街头试训签约', 'transfer');
@@ -4727,10 +4977,12 @@ function signStreetCandidate(id, fee) {
   G.freeAgents = G.freeAgents.filter(x => x !== p.id);
   c.bench = bestBenchIds(c, BENCH_SIZE);
   addNews('民间签约', `${p.name} 与俱乐部签下 3 年合同。${p.hidden?'球探相信这不是一次普通的签约。':''}`, 'youth');
-  closeModal(); saveGame(); renderApp();
+  saveGame();
+  if (next === 'training') navigateScreen(next);
+  else { closeModal(); renderApp(); }
   toast('签约完成', `${p.name} 加入了球队。`, 'good');
 }
-function promoteProspect(playerId) {
+function promoteProspect(playerId, next) {
   const c = userClub(), p = player(playerId);
   if (!p || !c) return;
   if (!(G.youthProspects||[]).includes(p.id)) return;
@@ -4743,7 +4995,16 @@ function promoteProspect(playerId) {
   G.youthPromotions = (G.youthPromotions||0) + 1;
   c.bench = bestBenchIds(c, BENCH_SIZE);
   addNews('青训提拔', `${p.name} 从青训营升入一线队。${p.potential>=80?'青训主管认为他可能是这一代最好的产品。':'他需要时间适应职业比赛。'}`, 'youth');
-  saveGame(); renderApp();
+  saveGame();
+  if (next === 'training') navigateScreen(next);
+  else {
+    renderApp();
+    for (const button of $$('#modal-root [data-action="promote-prospect"]')) {
+      const promoted = Number(button.dataset.id) === p.id;
+      if (promoted) button.textContent = '已提拔';
+      if (promoted || G.youthPromotions >= 3 || c.squad.length >= SQUAD_LIMIT) button.disabled = true;
+    }
+  }
   toast('提拔完成', `${p.name} 进入了一线队。`, 'good');
 }
 function generateYouthPreview() {
@@ -4927,6 +5188,28 @@ function showHelp() {
     actions: `<button class="btn primary" data-action="close-modal">明白了</button>`, wide: true,
   });
 }
+function openWorldRegionMenu() {
+  const { code, city } = G.meta.worldRegion || {};
+  openModal({
+    title: '国家与地区',
+    body: `<p class="small muted" style="margin-bottom:12px">更换地区会调整城市、对手名称和天气。积分、合同与赛程继续沿用，已加入联赛的球星会继续职业生涯。现实球队和球星使用游戏内模拟阵容。</p>
+      <div class="form-grid">${worldRegionFields(code, city)}</div>`,
+    actions: '<button class="btn ghost" data-action="open-save-menu">返回</button><button class="btn primary" data-action="save-world-region">应用并保存</button>',
+    narrow: true,
+  });
+}
+function saveWorldRegion() {
+  if (!G || FRIENDLY_ACTIVE || matchEngine) return;
+  const code = $('#world-region').value;
+  const city = $('#world-city').value;
+  if (!applyWorldRegion(G, code, city)) return;
+  addInternationalStars();
+  matchSetupState = null;
+  const saved = saveGame();
+  closeModal();
+  renderApp();
+  if (saved) toast('地区已更新', worldRegion(code) ? `${worldRegion(code).name} · ${city}` : '原版虚构世界', 'good');
+}
 function openSaveMenu() {
   const c = userClub();
   const last = G.meta.lastAutosave ? new Date(G.meta.lastAutosave).toLocaleString('zh-CN') : '尚未保存';
@@ -4973,7 +5256,7 @@ function openSaveMenu() {
     kicker: 'Save & Data', title: '存档与设置',
     body: `<div class="detail-list"><div class="dl-row"><span class="k">俱乐部</span><span class="v">${esc(c.name)}</span></div><div class="dl-row"><span class="k">赛季进度</span><span class="v">${currentSeasonLabel()} · 第 ${G.season.week} 周</span></div><div class="dl-row"><span class="k">自动保存</span><span class="v">${esc(last)}</span></div><div class="dl-row"><span class="k">存档版本</span><span class="v">v${APP_VERSION}</span></div>${testMode ? '<div class="dl-row"><span class="k">测试模式</span><span class="v gold">已开启</span></div>' : ''}</div>
     <div class="tactic-note" style="margin-top:12px"><strong>导出加密存档</strong>会生成一个 <span class="gold">.gdsave</span> 文件。你需要设置密码；没有密码无法导入。密码不会保存在任何地方。</div>
-    <div class="btn-row" style="margin-top:12px"><button class="btn primary" data-action="export-save">导出加密存档</button><button class="btn" data-action="open-import-save">导入存档</button><button class="btn ghost" data-action="open-friendly-mode">双存档友谊赛</button><button class="btn ghost" data-action="manual-save">立即保存</button></div>
+    <div class="btn-row" style="margin-top:12px"><button class="btn primary" data-action="export-save">导出加密存档</button><button class="btn" data-action="open-import-save">导入存档</button><button class="btn ghost" data-action="open-friendly-mode">双存档友谊赛</button><button class="btn ghost" data-action="manual-save">立即保存</button><button class="btn ghost" data-action="open-world-region">国家与地区</button></div>
     ${testPanel}
     <div class="hairline"></div><div class="flex between wrap gap8"><span class="xsmall faint">开始新的游戏会覆盖当前本地存档。</span><button class="btn sm ghost" data-action="new-game-confirm">新建俱乐部</button></div>`,
     actions: `<button class="btn ghost" data-action="close-modal">关闭</button>`, wide: true,
@@ -5255,7 +5538,7 @@ function startFriendlyMatch() {
     const c = G.clubs[1], opp = G.clubs[2];
     const fixture = { id: 'friendly', round: '友谊赛', home: c.id, away: opp.id, played: false };
     const engine = new MatchEngine({
-      fixture, userClub: c, oppClub: opp, weather: rollWeather(), teamTalk: 'calm',
+      fixture, userClub: c, oppClub: opp, weather: rollWeather(fixture), teamTalk: 'calm',
       oppLineup: (opp.lineup || []).slice(), oppBench: (opp.bench || []).slice(),
     });
     engine.friendly = true;
@@ -5563,9 +5846,9 @@ function openYouthTenPullModal(pulled, level, cleared = 0) {
   const high = pulled.filter(p => p.potential >= 90).length;
   const avgPotential = Math.round(pulled.reduce((s, p) => s + p.potential, 0) / Math.max(1, pulled.length));
   const actualRate = stats.pulls ? stats.hidden / stats.pulls : 0;
-  const rows = pulled.map((p, i) => {
+  const rows = pulled.map(p => {
     const border = p.hidden ? 'border-color:rgba(215,184,107,.55);background:rgba(215,184,107,.07)' : p.potential >= 90 ? 'border-color:rgba(120,201,158,.4);background:rgba(120,201,158,.05)' : '';
-    return `<div class="prospect-card" style="${border}"><div class="prospect-main"><div class="prospect-name">#${i + 1} ${esc(p.name)} ${p.hidden ? '<span class="tag gold">隐藏天才</span>' : p.potential >= 90 ? '<span class="tag green">顶级潜力</span>' : ''}</div><div class="prospect-meta">${p.age} 岁 · ${POS_CN[p.pos]} · ${esc(p.nat)} · 当前能力 ${p.ovr} · 性格 ${esc(p.personality?.name || '—')}</div><div style="margin-top:4px">${(p.traits || []).slice(0,3).map(t => `<span class="tag" style="font-size:9px">${TRAITS[t]?.name || t}</span>`).join('') || '<span class="xsmall faint">尚无技术标签</span>'}</div></div><div class="potential-range">${p.potential}<span>潜力</span></div></div>`;
+    return `<div class="prospect-card" style="${border}"><div class="prospect-main"><div class="prospect-name">${esc(p.name)} ${p.hidden ? '<span class="tag gold">隐藏天才</span>' : p.potential >= 90 ? '<span class="tag green">顶级潜力</span>' : ''}</div><div class="prospect-meta">${p.age} 岁 · ${POS_CN[p.pos]} · ${esc(p.nat)} · 当前能力 ${p.ovr} · 性格 ${esc(p.personality?.name || '—')}</div><div style="margin-top:4px">${(p.traits || []).slice(0,3).map(t => `<span class="tag" style="font-size:9px">${TRAITS[t]?.name || t}</span>`).join('') || '<span class="xsmall faint">尚无技术标签</span>'}</div></div><div class="potential-range">${p.potential}<span>潜力</span></div>${prospectPromotionButton(p, '提拔')}</div>`;
   }).join('');
   openModal({
     kicker: 'Test Tools · 青训十连抽',
@@ -5585,7 +5868,7 @@ function openYouthTenPullModal(pulled, level, cleared = 0) {
       <div class="dl-row"><span class="k">累计潜力 90+</span><span class="v">${stats.high} 人 · 累计平均潜力 ${stats.pulls ? Math.round(stats.potentialSum / stats.pulls) : 0}</span></div>
     </div>
     <div class="tactic-note" style="margin-top:10px"><strong>说明：</strong>十连抽与赛季末青训使用同一套概率代码，结果会写入当前存档，可正常提拔。再次抽卡会清理上一批<strong>尚未提拔</strong>的测试球员，累计统计保留；抽卡会消耗随机数。每次十连也会写入最近 20 次抽取记录。<br><span class="faint">注：刘一、罗志弘、谭云开、谭科纬、胡钊豪这五名特定隐藏球员只出现在街头试训（0.05%/人/次），不在青训池中。</span></div>`,
-    actions: `<button class="btn ghost" data-action="test-youth-probability">模拟 1000 抽 · 仅统计</button><button class="btn" data-action="test-youth-ten-pull">再抽 10 次</button><button class="btn primary" data-action="close-modal">关闭</button>`,
+    actions: `<button class="btn ghost" data-action="test-youth-probability">模拟 1000 抽 · 仅统计</button><button class="btn" data-action="test-youth-ten-pull">再抽 10 次</button><button class="btn primary" data-action="nav" data-screen="training">去训练</button>`,
     wide: true,
   });
 }
@@ -5711,9 +5994,9 @@ function openStreetTenPullModal(pulled, cleared = 0) {
   const high = pulled.filter(x => x.p.potential >= 80).length;
   const avgPotential = Math.round(pulled.reduce((s, x) => s + x.p.potential, 0) / Math.max(1, pulled.length));
   const actualRate = stats.pulls ? stats.hidden / stats.pulls : 0;
-  const rows = pulled.map(({ p, hidden: isHidden }, i) => {
+  const rows = pulled.map(({ p, hidden: isHidden }) => {
     const border = isHidden ? 'border-color:rgba(215,184,107,.55);background:rgba(215,184,107,.07)' : p.potential >= 80 ? 'border-color:rgba(120,201,158,.4);background:rgba(120,201,158,.05)' : '';
-    return `<div class="prospect-card" style="${border}"><div class="prospect-main"><div class="prospect-name">#${i + 1} ${esc(p.name)} ${isHidden ? '<span class="tag gold">隐藏天才</span>' : p.potential >= 80 ? '<span class="tag green">高潜力</span>' : ''}</div><div class="prospect-meta">${p.age} 岁 · ${POS_CN[p.pos]} · ${esc(p.nat)} · 当前能力 ${p.ovr} · 潜力 ${p.potential} · 性格 ${esc(p.personality?.name || '—')}</div><div style="margin-top:4px">${(p.traits || []).slice(0,3).map(t => `<span class="tag" style="font-size:9px">${TRAITS[t]?.name || t}</span>`).join('') || '<span class="xsmall faint">尚无技术标签</span>'}</div></div><div class="potential-range">${p.potential}<span>潜力</span></div></div>`;
+    return `<div class="prospect-card" style="${border}"><div class="prospect-main"><div class="prospect-name">${esc(p.name)} ${isHidden ? '<span class="tag gold">隐藏天才</span>' : p.potential >= 80 ? '<span class="tag green">高潜力</span>' : ''}</div><div class="prospect-meta">${p.age} 岁 · ${POS_CN[p.pos]} · ${esc(p.nat)} · 当前能力 ${p.ovr} · 潜力 ${p.potential} · 性格 ${esc(p.personality?.name || '—')}</div><div style="margin-top:4px">${(p.traits || []).slice(0,3).map(t => `<span class="tag" style="font-size:9px">${TRAITS[t]?.name || t}</span>`).join('') || '<span class="xsmall faint">尚无技术标签</span>'}</div></div><div class="potential-range">${p.potential}<span>潜力</span></div><button class="btn sm primary" data-action="free-sign" data-id="${p.id}">签约</button></div>`;
   }).join('');
   openModal({
     kicker: 'Test Tools · 街头十连抽',
@@ -5732,8 +6015,8 @@ function openStreetTenPullModal(pulled, cleared = 0) {
       <div class="dl-row"><span class="k">理论期望</span><span class="v">每 ${Math.round(1 / total)} 抽约 1 名 · 十连 ${(tenRate * 100).toFixed(2)}%</span></div>
       <div class="dl-row"><span class="k">累计潜力 80+</span><span class="v">${stats.high} 人 · 累计平均潜力 ${stats.pulls ? Math.round(stats.potentialSum / stats.pulls) : 0}</span></div>
     </div>
-    <div class="tactic-note" style="margin-top:10px"><strong>说明：</strong>与真实街头试训使用同一套概率（五名特定球员各 0.05%，合计约 0.25%）。结果会加入自由球员市场，可在转会页签约。再次抽卡会清理上一批<strong>尚未签约</strong>的测试球员；如果上一批有未签约的隐藏天才，会先弹出确认提示。每次十连也会写入最近 20 次抽取记录。隐藏球员每个名字在存档中唯一。<br><span class="faint">注：本工具只影响当前存档的自由球员列表和累计统计，不扣试训费、不占用每日试训次数。</span></div>`,
-    actions: `<button class="btn ghost" data-action="test-street-probability">模拟 1000 抽 · 仅统计</button><button class="btn ghost" data-action="test-street-open-market">去自由球员市场</button><button class="btn" data-action="test-street-ten-pull">再抽 10 次</button><button class="btn primary" data-action="close-modal">关闭</button>`,
+    <div class="tactic-note" style="margin-top:10px"><strong>说明：</strong>与真实街头试训使用同一套概率（五名特定球员各 0.05%，合计约 0.25%）。结果会加入自由球员市场，可直接打开个人合同。再次抽卡会清理上一批<strong>尚未签约</strong>的测试球员；如果上一批有未签约的隐藏天才，会先弹出确认提示。每次十连也会写入最近 20 次抽取记录。隐藏球员每个名字在存档中唯一。<br><span class="faint">注：本工具只影响当前存档的自由球员列表和累计统计，不扣试训费、不占用每日试训次数。</span></div>`,
+    actions: `<button class="btn ghost" data-action="test-street-probability">模拟 1000 抽 · 仅统计</button><button class="btn ghost" data-action="test-street-open-market">去自由球员市场</button><button class="btn" data-action="test-street-ten-pull">再抽 10 次</button><button class="btn primary" data-action="nav" data-screen="training">去训练</button>`,
     wide: true,
   });
 }
@@ -6181,6 +6464,14 @@ async function handleImageUpload(file) {
   }
   window._uploadKind = null;
 }
+function navigateScreen(screen, tab) {
+  closeModal();
+  if (screen) UI.screen = screen;
+  if (tab) UI.marketTab = tab;
+  UI.viewTier = null;
+  renderApp();
+  window.scrollTo({ top: 0, behavior: 'instant' });
+}
 function handleAction(action, el, e) {
   const ds = el.dataset;
   const id = Number(ds.id || 0);
@@ -6212,15 +6503,7 @@ function handleAction(action, el, e) {
     case 'setup-detail-select': toggleRecruit(id); closeModal(); break;
     case 'finish-onboarding': finishOnboarding(); break;
     // ---- 导航 ----
-    case 'nav': {
-      closeModal();
-      if (ds.screen) UI.screen = ds.screen;
-      if (ds.tab) UI.marketTab = ds.tab;
-      UI.viewTier = null;
-      renderApp();
-      window.scrollTo({ top: 0, behavior: 'instant' });
-      break;
-    }
+    case 'nav': navigateScreen(ds.screen, ds.tab); break;
     case 'squad-tab': UI.squadTab = ds.tab; renderApp(); break;
     case 'market-tab': UI.marketTab = ds.tab; renderApp(); break;
     case 'go-train': UI.screen = 'training'; renderApp(); break;
@@ -6294,7 +6577,7 @@ function handleAction(action, el, e) {
     case 'open-negotiation': openNegotiation(ds.id); break;
     case 'cancel-negotiation': cancelNegotiation(ds.id); break;
     case 'submit-buy-offer': submitBuyOffer(ds.id); break;
-    case 'submit-contract-offer': submitContractOffer(ds.id); break;
+    case 'submit-contract-offer': submitContractOffer(ds.id, ds.next); break;
     case 'open-incoming-offer': openIncomingOffer(ds.id); break;
     case 'accept-offer': acceptIncomingOffer(ds.id); break;
     case 'reject-offer': rejectIncomingOffer(ds.id); break;
@@ -6303,8 +6586,8 @@ function handleAction(action, el, e) {
     case 'submit-loan': submitLoanRequest(id); break;
     // ---- 青训 ----
     case 'street-recruit': streetRecruit(); break;
-    case 'sign-street': signStreetCandidate(id, Number(ds.fee || 0)); break;
-    case 'promote-prospect': promoteProspect(id); break;
+    case 'sign-street': signStreetCandidate(id, Number(ds.fee || 0), ds.next); break;
+    case 'promote-prospect': promoteProspect(id, ds.next); break;
     case 'generate-youth-preview': generateYouthPreview(); break;
     // ---- 财政 / 设施 ----
     case 'finance-tab': UI.financesTab = ds.tab; renderApp(); break;
@@ -6333,6 +6616,8 @@ function handleAction(action, el, e) {
     case 'save-identity': saveIdentity(); break;
     // ---- 存档 ----
     case 'open-save-menu': openSaveMenu(); break;
+    case 'open-world-region': if (G && !FRIENDLY_ACTIVE && !matchEngine) openWorldRegionMenu(); break;
+    case 'save-world-region': saveWorldRegion(); break;
     case 'export-save': openExportDialog(); break;
     case 'do-export-save': doExportSave(); break;
     case 'open-import-save': openImportSavePicker(); break;
@@ -6428,6 +6713,17 @@ function initEvents() {
   });
   document.addEventListener('change', (e) => {
     const t = e.target;
+    if (t.id === 'world-region') {
+      const city = $('#world-city');
+      city.innerHTML = worldCityOptions(t.value);
+      city.disabled = !worldRegion(t.value);
+      if (!t.closest('#modal-root') && SETUP) {
+        SETUP.regionCode = t.value;
+        SETUP.regionCity = city.value;
+        $('#setup-custom-city').hidden = !!t.value;
+      }
+    }
+    if (t.id === 'world-city' && !t.closest('#modal-root') && SETUP) SETUP.regionCity = t.value;
     if (t.dataset.change === 'view-tier') { UI.viewTier = Number(t.value); renderApp(); }
     if (t.dataset.change === 'squad-pos') { UI.squadPos = t.value; renderApp(); }
     if (t.dataset.change === 'squad-search') { UI.squadSearch = t.value; renderApp(); }
@@ -6522,9 +6818,25 @@ const WEATHERS = [
   { key: 'windy', name: '大风', pass: -.025, shot: -.02, stamina: .02, desc: '长传和传中更难控制，远射轨迹会飘。' },
   { key: 'light_rain', name: '小雨', pass: -.018, shot: -.012, stamina: .015, desc: '球速略快，地面传球需要更精细的处理。' },
   { key: 'heavy_rain', name: '大雨', pass: -.05, shot: -.035, stamina: .06, desc: '湿滑草皮增加失误，体能消耗也会加快。' },
+  { key: 'hot', name: '炎热', pass: 0, shot: 0, stamina: .08, desc: '高温使球员更容易疲劳。' },
+  { key: 'cold', name: '寒冷', pass: -.012, shot: -.008, stamina: .025, desc: '寒冷天气下，传球和射门更难控制。' },
 ];
-function rollWeather() {
-  return weightedPick(WEATHERS, w => ({ sunny: 34, cloudy: 27, windy: 13, light_rain: 17, heavy_rain: 9 }[w.key]));
+// Weight order follows the weather definitions above.
+const WEATHER_WEIGHTS = {
+  classic: [34, 27, 13, 17, 9, 0, 0],
+  maritime: [13, 28, 12, 32, 15, 0, 0],
+  coastal: [23, 23, 29, 15, 7, 1, 2],
+  continental: [32, 22, 19, 10, 4, 3, 10],
+  mild: [35, 32, 8, 18, 6, 0, 1],
+  humid: [18, 23, 8, 22, 13, 14, 2],
+  subtropical: [15, 15, 5, 16, 17, 32, 0],
+  mediterranean: [47, 17, 9, 8, 3, 16, 0],
+  tropical: [15, 12, 5, 14, 18, 36, 0],
+};
+function rollWeather(fixture) {
+  const climate = clubById(fixture?.home)?.climate;
+  const weights = Object.hasOwn(WEATHER_WEIGHTS, climate) ? WEATHER_WEIGHTS[climate] : WEATHER_WEIGHTS.classic;
+  return weightedPick(WEATHERS, w => weights[WEATHERS.indexOf(w)]);
 }
 
 function openMatchSetup() {
@@ -6549,7 +6861,7 @@ function openMatchSetup() {
   }
   const edge = tacticalPreview(c.tactics, opp.tactics);
   if (!matchSetupState || matchSetupState.fixtureId !== f.id) {
-    matchSetupState = { fixtureId: f.id, weather: rollWeather(), teamTalk: 'calm' };
+    matchSetupState = { fixtureId: f.id, weather: rollWeather(f), teamTalk: 'calm' };
   }
   const weather = matchSetupState.weather;
   const userPlayers = c.lineup.map(x => player(x.playerId)).filter(Boolean);
